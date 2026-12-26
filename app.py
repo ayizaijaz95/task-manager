@@ -17,6 +17,7 @@ PAGE = """
   <input name="title" placeholder="New task" required>
   <button>Add</button>
 </form>
+<form method="post" action="/clear"><button>Clear completed</button></form>
 {% for id, title, done in tasks %}
   <form method="post" action="/edit/{{ id }}">
     <input name="title" value="{{ title }}" required>
@@ -97,3 +98,7 @@ def dashboard():
         "<h1>Dashboard</h1><p>Total: {{ total }}</p><p>Done: {{ done }}</p>"
         "<p>Pending: {{ total - done }}</p><a href='/'>Back to tasks</a>",
         total=total, done=done)
+@app.post("/clear")
+def clear():
+    query("DELETE FROM tasks WHERE done = 1")
+    return redirect("/")
