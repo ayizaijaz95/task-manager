@@ -7,7 +7,7 @@ pipeline {
     RG = 'rg-task-manager'
     TENANT = 'e1a9ccb7-3522-48ce-a85b-ba1de047410f'
     SUB = 'f0b7882f-3c8f-443d-bf4c-befe26d2583b'
-    URL = 'https://task-manager-ayiza-ekdwckf6ezhsbycv.eastasia-01.azurewebsites.net/login'
+   APP_URL = 'https://task-manager-ayiza-ekdwckf6ezhsbycv.eastasia-01.azurewebsites.net/login'
   }
   stages {
     stage('Checkout') { steps { checkout scm } }
@@ -39,7 +39,7 @@ pipeline {
       }
     }
     stage('Verify') {
-      steps { sh 'curl --fail --retry 10 --retry-delay 15 --retry-all-errors "$URL"' }
+      steps { sh 'curl --fail --retry 10 --retry-delay 15 --retry-all-errors "$APP_URL"' }
     }
   }
   post { always { sh 'docker logout; az logout || true' } }
