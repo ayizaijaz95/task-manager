@@ -19,3 +19,9 @@ def test_add_task(client):
 def test_dashboard(client):
     client.post("/add", data={"title": "Demo"})
     assert b"Total: 1" in client.get("/dashboard").data
+
+def test_clear_completed(client):
+    client.post("/add", data={"title": "Old task"})
+    client.post("/toggle/1")
+    client.post("/clear")
+    assert b"Old task" not in client.get("/").data
