@@ -32,3 +32,23 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - if: github.event_name == 'push'
         run: docker push --all-tags ayizaijaz977/task-manager
+
+  deploy:
+    needs: docker
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: task-manager-ayiza
+          images: ayizaijaz977/task-manager:${{ github.sha }}
+      - name: Verify site
+        run: curl --fail --retry 10 --retry-delay 15 --retry-all-errors https://task-manager-ayiza-ekdwckf6ezhsbycv.eastasia-01.azurewebsites.net/login
