@@ -18,4 +18,4 @@ def test_add_task(client):
 
 def test_dashboard(client):
     client.post("/add", data={"title": "Demo"})
-    assert b"Total: 99" in client.get("/dashboard").data
+    assert b"Total: 1" in client.get("/dashboard").data
