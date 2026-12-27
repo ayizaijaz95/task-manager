@@ -1,14 +1,18 @@
 import os
+import secrets
 import sqlite3
 from contextlib import closing
-from flask import Flask, redirect, render_template_string, request
+from flask import Flask, redirect, render_template_string, request, session
 
 app = Flask(__name__)
 app.config["DATABASE"] = os.getenv("DATABASE", "tasks.db")
+app.config["USERNAME"] = os.getenv("APP_USERNAME", "admin")
+app.config["PASSWORD"] = os.getenv("APP_PASSWORD")
+app.secret_key = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 
 PAGE = """
 <h1>Task Manager</h1>
-<a href="/dashboard">Dashboard</a>
+<a href="/dashboard">Dashboard</a> | <a href="/logout">Logout</a>
 <form method="post" action="/add">
   <input name="title" placeholder="New task" required>
   <button>Add</button>
@@ -24,11 +28,43 @@ PAGE = """
 {% endfor %}
 """
 
+LOGIN = """
+<h1>Login</h1>
+<form method="post">
+  <input name="username" placeholder="Username" required>
+  <input name="password" type="password" placeholder="Password" required>
+  <button>Login</button>
+</form>
+<p>{{ error }}</p>
+"""
+
 def query(sql, args=()):
     with closing(sqlite3.connect(app.config["DATABASE"])) as db, db:
         db.execute("CREATE TABLE IF NOT EXISTS tasks "
                    "(id INTEGER PRIMARY KEY, title TEXT, done INTEGER DEFAULT 0)")
         return db.execute(sql, args).fetchall()
+
+@app.before_request
+def require_login():
+    if request.endpoint != "login" and not session.get("user"):
+        return redirect("/login")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error = ""
+    if request.method == "POST":
+        password = app.config["PASSWORD"]
+        if (request.form["username"] == app.config["USERNAME"]
+                and password and request.form["password"] == password):
+            session["user"] = request.form["username"]
+            return redirect("/")
+        error = "Wrong username or password"
+    return render_template_string(LOGIN, error=error)
+
+@app.get("/logout")
+def logout():
+    session.clear()
+    return redirect("/login")
 
 @app.get("/")
 def home():
