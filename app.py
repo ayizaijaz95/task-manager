@@ -11,7 +11,7 @@ app.config["PASSWORD"] = os.getenv("APP_PASSWORD")
 app.secret_key = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 
 PAGE = """
-<h1>Task Manager</h1>
+<h1>My Task Manager</h1>
 <a href="/dashboard">Dashboard</a> | <a href="/logout">Logout</a>
 <form method="post" action="/add">
   <input name="title" placeholder="New task" required>
