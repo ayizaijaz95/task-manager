@@ -8,6 +8,7 @@ app.config["DATABASE"] = os.getenv("DATABASE", "tasks.db")
 
 PAGE = """
 <h1>Task Manager</h1>
+<a href="/dashboard">Dashboard</a>
 <form method="post" action="/add">
   <input name="title" placeholder="New task" required>
   <button>Add</button>
@@ -52,3 +53,11 @@ def toggle(id):
 def delete(id):
     query("DELETE FROM tasks WHERE id = ?", (id,))
     return redirect("/")
+
+@app.get("/dashboard")
+def dashboard():
+    total, done = query("SELECT COUNT(*), COALESCE(SUM(done), 0) FROM tasks")[0]
+    return render_template_string(
+        "<h1>Dashboard</h1><p>Total: {{ total }}</p><p>Done: {{ done }}</p>"
+        "<p>Pending: {{ total - done }}</p><a href='/'>Back to tasks</a>",
+        total=total, done=done)
